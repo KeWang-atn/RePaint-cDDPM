@@ -186,7 +186,7 @@ def main():
         T2.load_trained_diffusion_model(diffusion_cw_path)
 
         #Sample from the Model:
-        num_samples = 10000 # 512 
+        num_samples = 100 # 512 
 
         # Wave drag condtion 
         Ships = np.array([[333, 42.624, 11.28, 29.064, 0.0003, 0.43], #Nimitz Class Carrier [LOA(m), BOA(m), T(m), Dd(m), Ct, Fn] Ct: 0.003826
@@ -251,7 +251,7 @@ def main():
         x_gt = x = 2.0*(x_gt-T2.data_norm.X_LL_Scaled)/(T2.data_norm.X_UL_Scaled- T2.data_norm.X_LL_Scaled) - 1.0
         x_gt = T2.data_norm.normalizer.transform(x)
         # print('x_gt',x_gt)
-        x_gt = x_gt.to(torch.float32).to('cuda:0')
+        # x_gt = x_gt.to(torch.float32).to('cuda:0')
 
         '''
         ===================================================
@@ -260,7 +260,7 @@ def main():
         '''
         results = []
         # Task_names = ["Single_Parameter", "Single_Component", "Mul_Parameter", " Original"]
-        Task_names = ["Single_Component"]
+        Task_names = ["Single_Parameter"]
         base_path = './results'
         for Task_name in Task_names:
                 for i in range(1):     #20

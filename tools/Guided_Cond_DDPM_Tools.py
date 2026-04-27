@@ -1080,17 +1080,18 @@ class GuidedDiffusionEnv:
         guidance_step = 32
         # Resample_t = 20
         masks = keep_mask.repeat(num_samples, 1)
-
+        batch_size = x_gt.shape[0]
+        x_gt = torch.from_numpy(x_gt.astype('float32')).to(self.device)
         for i in tqdm(range(self.timesteps - 1, guidance_step, -1)):
             if Repaint:
-                time = torch.full((x_gt.size(dim=0),),i,dtype=torch.int64,device=self.device)
-                betas_t_minus_one = self.extract(self.betas, time-1, x_gt.shape)
+                t = torch.full((batch_size,),i,dtype=torch.int64,device=self.device)
+                betas_t_minus_one = self.extract(self.betas, t-1, x_gt.shape)
                 squrt_one_minus_beta = torch.sqrt(1.0 - betas_t_minus_one)
                 # Resampling
                 for k in range(0, Resample_t):
                     # adding noise into the ground truth part
                     if i > 1: 
-                        x_gt_t = self.q_Resample(x_start=x_gt, t=time) # Known X_t
+                        x_gt_t = self.q_Resample(x_start=x_gt, t=t) # Known X_t
                         noise = torch.randn_like(x_gen,device=self.device)
                     else:
                         x_gt_t = x_gt
@@ -1109,13 +1110,13 @@ class GuidedDiffusionEnv:
 
         for i in tqdm(range(guidance_step, 0, -1)):
             if Repaint:
-                time = torch.full((x_gt.size(dim=0),),i,dtype=torch.int64,device=self.device) # t 
-                betas_t_minus_one = self.extract(self.betas, time-1, x_gt.shape)  
+                t = torch.full((batch_size,),i,dtype=torch.int64,device=self.device) # t 
+                betas_t_minus_one = self.extract(self.betas, t-1, x_gt.shape)  
                 squrt_one_minus_beta = torch.sqrt(1.0 - betas_t_minus_one)    # 1-
                 # Resampling
                 for k in range(0, Resample_t):
                     if i > 1: 
-                        x_gt_t = self.q_Resample(x_start=x_gt, t=time) # Known X_t
+                        x_gt_t = self.q_Resample(x_start=x_gt, t=t) # Known X_t
                         noise = torch.randn_like(x_gen,device=self.device)
                     else:
                         x_gt_t = x_gt
